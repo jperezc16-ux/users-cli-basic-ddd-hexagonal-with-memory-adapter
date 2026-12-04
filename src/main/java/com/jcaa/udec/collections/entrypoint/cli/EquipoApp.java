@@ -1,5 +1,7 @@
 package com.jcaa.udec.collections.entrypoint.cli;
 
+import com.jcaa.udec.collections.adapter.config.ConfiguracionApp;
+import com.jcaa.udec.collections.adapter.email.JavaMailEmailSenderAdapter;
 import com.jcaa.udec.collections.adapter.export.ExportadorExcel;
 import com.jcaa.udec.collections.adapter.export.ExportadorJson;
 import com.jcaa.udec.collections.adapter.export.ExportadorPdf;
@@ -13,6 +15,7 @@ import com.jcaa.udec.collections.application.service.AgregarEquipoService;
 import com.jcaa.udec.collections.application.service.ConsultasCampeonatoService;
 import com.jcaa.udec.collections.application.service.EliminarEquipoService;
 import com.jcaa.udec.collections.application.service.ExportarResultadoService;
+import com.jcaa.udec.collections.application.service.NotificarReporteService;
 import com.jcaa.udec.collections.application.service.ObtenerEquipoService;
 import com.jcaa.udec.collections.entrypoint.controller.EquipoControlador;
 
@@ -30,8 +33,11 @@ public class EquipoApp {
         Scanner entrada = new Scanner(System.in);
         ExportarResultadoService exportacion = new ExportarResultadoService(
                 List.of(new ExportadorJson(), new ExportadorExcel(), new ExportadorPdf()), Path.of("reports"));
+        NotificarReporteService notificacion = new NotificarReporteService(
+                new JavaMailEmailSenderAdapter(), ConfiguracionApp.obtener("mail.to"));
         ConsultasCampeonatoCli consultasCli = new ConsultasCampeonatoCli(
-                new ConsultasCampeonatoService(new ConsultasCampeonatoJdbcAdapter()), exportacion, entrada);
+                new ConsultasCampeonatoService(new ConsultasCampeonatoJdbcAdapter()),
+                exportacion, notificacion, entrada);
         new EquipoCli(controlador, entrada, consultasCli).ejecutarAccion();
     }
 }
