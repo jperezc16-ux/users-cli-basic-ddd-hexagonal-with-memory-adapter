@@ -1,5 +1,6 @@
 package com.jcaa.udec.collections.entrypoint.cli;
 
+import com.jcaa.udec.collections.adapter.export.ExportadorJson;
 import com.jcaa.udec.collections.adapter.persistence.jdbc.ConsultasCampeonatoJdbcAdapter;
 import com.jcaa.udec.collections.adapter.persistence.memory.ActualizarEquipoAdapter;
 import com.jcaa.udec.collections.adapter.persistence.memory.EliminarEquipoAdapter;
@@ -9,9 +10,12 @@ import com.jcaa.udec.collections.application.service.ActualizarEquipoService;
 import com.jcaa.udec.collections.application.service.AgregarEquipoService;
 import com.jcaa.udec.collections.application.service.ConsultasCampeonatoService;
 import com.jcaa.udec.collections.application.service.EliminarEquipoService;
+import com.jcaa.udec.collections.application.service.ExportarResultadoService;
 import com.jcaa.udec.collections.application.service.ObtenerEquipoService;
 import com.jcaa.udec.collections.entrypoint.controller.EquipoControlador;
 
+import java.nio.file.Path;
+import java.util.List;
 import java.util.Scanner;
 
 public class EquipoApp {
@@ -22,8 +26,10 @@ public class EquipoApp {
                 new ActualizarEquipoService(new ActualizarEquipoAdapter()),
                 new EliminarEquipoService(new EliminarEquipoAdapter()));
         Scanner entrada = new Scanner(System.in);
+        ExportarResultadoService exportacion = new ExportarResultadoService(
+                List.of(new ExportadorJson()), Path.of("reports"));
         ConsultasCampeonatoCli consultasCli = new ConsultasCampeonatoCli(
-                new ConsultasCampeonatoService(new ConsultasCampeonatoJdbcAdapter()), entrada);
+                new ConsultasCampeonatoService(new ConsultasCampeonatoJdbcAdapter()), exportacion, entrada);
         new EquipoCli(controlador, entrada, consultasCli).ejecutarAccion();
     }
 }
