@@ -1,9 +1,12 @@
 package com.jcaa.udec.collections.entrypoint.cli;
 
 import com.jcaa.udec.collections.application.service.ports.in.ConsultasCampeonatoUseCase;
+import com.jcaa.udec.collections.application.service.ports.in.ExportarResultadoUseCase;
 import com.jcaa.udec.collections.domain.core.exception.ConsultaFallidaException;
+import com.jcaa.udec.collections.domain.core.exception.ExportacionFallidaException;
 import com.jcaa.udec.collections.domain.core.model.ResultadoConsulta;
 
+import java.nio.file.Path;
 import java.time.LocalDate;
 import java.time.format.DateTimeParseException;
 import java.util.List;
@@ -13,9 +16,11 @@ public class ConsultasCampeonatoCli {
 
     private final ConsultasCampeonatoUseCase casoDeUso;
     private final Scanner entrada;
+    private final ExportarResultadoUseCase exportarCasoDeUso;
 
-    public ConsultasCampeonatoCli(ConsultasCampeonatoUseCase casoDeUso, Scanner entrada) {
+    public ConsultasCampeonatoCli(ConsultasCampeonatoUseCase casoDeUso, ExportarResultadoUseCase exportarCasoDeUso, Scanner entrada) {
         this.casoDeUso = casoDeUso;
+        this.exportarCasoDeUso = exportarCasoDeUso;
         this.entrada = entrada;
     }
 
@@ -84,6 +89,37 @@ public class ConsultasCampeonatoCli {
             imprimirFila(fila, anchos);
         }
         System.out.println(resultado.cantidadRegistros() + " registro(s)");
+        ofrecerExportar(resultado);
+    }
+
+    private void ofrecerExportar(ResultadoConsulta resultado) {
+        List<String> formatos = exportarCasoDeUso.formatosDisponibles();
+        if (formatos.isEmpty()) {
+            return;
+        }
+        System.out.println();
+        System.out.println("Exportar este resultado:");
+        for (int i = 0; i < formatos.size(); i++) {
+            System.out.println((i + 1) + " - " + formatos.get(i));
+        }
+        System.out.println("0 - No exportar");
+        System.out.print("Ingrese el numero de la opcion: ");
+        int indice;
+        try {
+            indice = Integer.parseInt(leerLinea());
+        } catch (NumberFormatException excepcion) {
+            System.out.println("Opcion invalida, no se exporto.");
+            return;
+        }
+        if (indice < 1 || indice > formatos.size()) {
+            return;
+        }
+        try {
+            Path archivo = exportarCasoDeUso.exportar(resultado, formatos.get(indice - 1));
+            System.out.println("Exportacion: exitosa. Archivo: " + archivo.toAbsolutePath());
+        } catch (ExportacionFallidaException excepcion) {
+            System.out.println("Exportacion: fallida. " + excepcion.getMessage());
+        }
     }
 
     private void imprimirFila(List<?> valores, int[] anchos) {
