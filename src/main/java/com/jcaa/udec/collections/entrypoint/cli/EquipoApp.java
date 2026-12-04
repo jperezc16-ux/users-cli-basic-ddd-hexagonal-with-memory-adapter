@@ -2,6 +2,7 @@ package com.jcaa.udec.collections.entrypoint.cli;
 
 import com.jcaa.udec.collections.adapter.export.ExportadorExcel;
 import com.jcaa.udec.collections.adapter.export.ExportadorJson;
+import com.jcaa.udec.collections.adapter.export.ExportadorPdf;
 import com.jcaa.udec.collections.adapter.persistence.jdbc.ConsultasCampeonatoJdbcAdapter;
 import com.jcaa.udec.collections.adapter.persistence.memory.ActualizarEquipoAdapter;
 import com.jcaa.udec.collections.adapter.persistence.memory.EliminarEquipoAdapter;
@@ -28,7 +29,7 @@ public class EquipoApp {
                 new EliminarEquipoService(new EliminarEquipoAdapter()));
         Scanner entrada = new Scanner(System.in);
         ExportarResultadoService exportacion = new ExportarResultadoService(
-                List.of(new ExportadorJson(), new ExportadorExcel()), Path.of("reports"));
+                List.of(new ExportadorJson(), new ExportadorExcel(), new ExportadorPdf()), Path.of("reports"));
         ConsultasCampeonatoCli consultasCli = new ConsultasCampeonatoCli(
                 new ConsultasCampeonatoService(new ConsultasCampeonatoJdbcAdapter()), exportacion, entrada);
         new EquipoCli(controlador, entrada, consultasCli).ejecutarAccion();
