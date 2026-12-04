@@ -195,15 +195,17 @@ Modelo relacional (PK en negrita, FK con #):
 
 ## Consultas implementadas
 
-Se ejecutan desde el menú de consola (opción 6, Consultas del campeonato) contra la base remota, con JDBC y `PreparedStatement`, sin ORM.
+El listado de consultas del CEA no está numerado, por lo que se cita el enunciado original. Se ejecutan desde el menú de consola (opción 6, Consultas del campeonato) contra la base remota, con JDBC y `PreparedStatement`, sin ORM.
 
-| # | Consulta | Número o enunciado original del CEA | Filtros | Resultado esperado con los datos de prueba |
+| Opción | Consulta | Enunciado original del CEA | Filtros | Resultado esperado con los datos de prueba |
 |---|---|---|---|---|
-| 1 | Jugadores de un equipo (cruce jugadores y equipos) | COMPLETAR | Nombre del equipo | Con `Tiburones de Cartagena`: Andres Rojas (1, Portero), Luis Perez (8, Mediocampista) y Carlos Mendoza (9, Delantero) |
-| 2 | Partidos de una jornada (cruce de partidos, equipos y estadios) | COMPLETAR | Número de jornada | Con jornada 1: 3 partidos (Tiburones de Cartagena vs Halcones de Barranquilla, Leones de Medellin vs Aguilas de Cali, Jaguares de Bogota vs Delfines de Santa Marta) |
-| 3 | Máximos goleadores (agregación con COUNT y GROUP BY) | COMPLETAR | Cantidad de goleadores a mostrar | Con 5: Mateo Salazar 5, Camilo Herrera 4, Carlos Mendoza 4, Felipe Gomez 4, Jorge Diaz 2 |
-| 4 | Partidos en un estadio por rango de fechas (cruce de cuatro tablas) | COMPLETAR | Nombre del estadio, fecha inicial y fecha final | Con `Estadio Heroes del Caribe` del 2026-03-01 al 2026-03-31: 3 partidos (jornadas 1, 2 y 3) |
-| 5 | Goles a favor por equipo (agregación con LEFT JOIN, COUNT y GROUP BY) | COMPLETAR | Ninguno | Jaguares de Bogota 6, Tiburones de Cartagena 5, Aguilas de Cali 4, Leones de Medellin 4, Halcones de Barranquilla 3, Delfines de Santa Marta 2 |
+| 2 | Partidos de una jornada (cruce de partidos, equipos y estadios) | "Listar todos los partidos programados." (filtrada por jornada) | Número de jornada | Con jornada 1: 3 partidos (Tiburones de Cartagena vs Halcones de Barranquilla, Leones de Medellin vs Aguilas de Cali, Jaguares de Bogota vs Delfines de Santa Marta) |
+| 3 | Máximos goleadores (agregación con COUNT y GROUP BY) | "Listar los goleadores del campeonato." | Cantidad de goleadores a mostrar | Con 5: Mateo Salazar 5, Camilo Herrera 4, Carlos Mendoza 4, Felipe Gomez 4, Jorge Diaz 2 |
+| 4 | Partidos en un estadio por rango de fechas (cruce de cuatro tablas) | "Obtener detalles sobre los estadios donde se jugarán los partidos." (filtrada por estadio y fechas) | Nombre del estadio, fecha inicial y fecha final | Con `Estadio Heroes del Caribe` del 2026-03-01 al 2026-03-31: 3 partidos (jornadas 1, 2 y 3) |
+| 6 | Clasificación de los equipos (agregación con CTE, COUNT FILTER, SUM y GROUP BY) | "Mostrar la clasificación de los equipos." | Ninguno | Jaguares de Bogota 7 puntos, Tiburones de Cartagena 7, Aguilas de Cali 5, Leones de Medellin 5, Halcones de Barranquilla 0, Delfines de Santa Marta 0 |
+| 7 | Enfrentamientos previos entre dos equipos (cruce de cuatro tablas y subconsultas) | "Consultar los enfrentamientos previos entre dos equipos." | Nombre del primer equipo y del segundo | Con `Tiburones de Cartagena` y `Halcones de Barranquilla`: 2026-03-01, jornada 1, resultado 2 a 1 en Estadio Heroes del Caribe |
+
+Consultas adicionales de apoyo, que no figuran en el listado del CEA: opción 1 (jugadores de un equipo, con filtro por nombre del equipo) y opción 5 (goles a favor por equipo).
 
 ## Exportación con el patrón Strategy
 

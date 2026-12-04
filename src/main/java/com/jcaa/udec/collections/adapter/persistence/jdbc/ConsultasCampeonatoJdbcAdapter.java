@@ -54,6 +54,57 @@ public class ConsultasCampeonatoJdbcAdapter implements ConsultasCampeonatoPort {
             ORDER BY p.fecha, p.id_partido
             """;
 
+    private static final String SQL_CLASIFICACION = """
+            WITH goles_partido AS (
+                SELECT g.id_partido, j.id_equipo, COUNT(*) AS goles
+                FROM goles g
+                JOIN jugadores j ON j.id_jugador = g.id_jugador
+                GROUP BY g.id_partido, j.id_equipo
+            ),
+            resultados AS (
+                SELECT p.id_partido, p.id_local AS id_equipo,
+                       COALESCE(gl.goles, 0) AS goles_favor, COALESCE(gv.goles, 0) AS goles_contra
+                FROM partidos p
+                LEFT JOIN goles_partido gl ON gl.id_partido = p.id_partido AND gl.id_equipo = p.id_local
+                LEFT JOIN goles_partido gv ON gv.id_partido = p.id_partido AND gv.id_equipo = p.id_visitante
+                UNION ALL
+                SELECT p.id_partido, p.id_visitante AS id_equipo,
+                       COALESCE(gv.goles, 0) AS goles_favor, COALESCE(gl.goles, 0) AS goles_contra
+                FROM partidos p
+                LEFT JOIN goles_partido gl ON gl.id_partido = p.id_partido AND gl.id_equipo = p.id_local
+                LEFT JOIN goles_partido gv ON gv.id_partido = p.id_partido AND gv.id_equipo = p.id_visitante
+            )
+            SELECT e.nombre AS equipo,
+                   COUNT(r.id_partido) AS pj,
+                   COUNT(*) FILTER (WHERE r.goles_favor > r.goles_contra) AS pg,
+                   COUNT(*) FILTER (WHERE r.goles_favor = r.goles_contra) AS pe,
+                   COUNT(*) FILTER (WHERE r.goles_favor < r.goles_contra) AS pp,
+                   COALESCE(SUM(r.goles_favor), 0) AS gf,
+                   COALESCE(SUM(r.goles_contra), 0) AS gc,
+                   COALESCE(SUM(r.goles_favor - r.goles_contra), 0) AS dg,
+                   COUNT(*) FILTER (WHERE r.goles_favor > r.goles_contra) * 3
+                       + COUNT(*) FILTER (WHERE r.goles_favor = r.goles_contra) AS puntos
+            FROM equipos e
+            LEFT JOIN resultados r ON r.id_equipo = e.id_equipo
+            GROUP BY e.id_equipo, e.nombre
+            ORDER BY puntos DESC, dg DESC, gf DESC, e.nombre
+            """;
+
+    private static final String SQL_ENFRENTAMIENTOS_PREVIOS = """
+            SELECT p.fecha, p.jornada, el.nombre AS local, ev.nombre AS visitante, es.nombre AS estadio,
+                   (SELECT COUNT(*) FROM goles g JOIN jugadores j ON j.id_jugador = g.id_jugador
+                     WHERE g.id_partido = p.id_partido AND j.id_equipo = p.id_local) AS goles_local,
+                   (SELECT COUNT(*) FROM goles g JOIN jugadores j ON j.id_jugador = g.id_jugador
+                     WHERE g.id_partido = p.id_partido AND j.id_equipo = p.id_visitante) AS goles_visitante
+            FROM partidos p
+            JOIN equipos el ON el.id_equipo = p.id_local
+            JOIN equipos ev ON ev.id_equipo = p.id_visitante
+            JOIN estadios es ON es.id_estadio = p.id_estadio
+            WHERE (LOWER(el.nombre) = LOWER(?) AND LOWER(ev.nombre) = LOWER(?))
+               OR (LOWER(el.nombre) = LOWER(?) AND LOWER(ev.nombre) = LOWER(?))
+            ORDER BY p.fecha, p.id_partido
+            """;
+
     private static final String SQL_GOLES_POR_EQUIPO = """
             SELECT e.nombre AS equipo, COUNT(g.id_gol) AS goles_a_favor
             FROM equipos e
@@ -93,6 +144,21 @@ public class ConsultasCampeonatoJdbcAdapter implements ConsultasCampeonatoPort {
     @Override
     public ResultadoConsulta golesPorEquipo() {
         return ejecutar("Goles a favor por equipo", SQL_GOLES_POR_EQUIPO, sentencia -> { });
+    }
+
+    @Override
+    public ResultadoConsulta clasificacionEquipos() {
+        return ejecutar("Clasificacion de los equipos", SQL_CLASIFICACION, sentencia -> { });
+    }
+
+    @Override
+    public ResultadoConsulta enfrentamientosPrevios(String primerEquipo, String segundoEquipo) {
+        return ejecutar("Enfrentamientos previos entre dos equipos", SQL_ENFRENTAMIENTOS_PREVIOS, sentencia -> {
+            sentencia.setString(1, primerEquipo);
+            sentencia.setString(2, segundoEquipo);
+            sentencia.setString(3, segundoEquipo);
+            sentencia.setString(4, primerEquipo);
+        });
     }
 
     private ResultadoConsulta ejecutar(String nombreConsulta, String sql, AsignadorParametros asignador) {

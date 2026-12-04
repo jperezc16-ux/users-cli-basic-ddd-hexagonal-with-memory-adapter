@@ -41,7 +41,9 @@ public class ConsultasCampeonatoCli {
                     case "4" -> mostrar(casoDeUso.partidosEnEstadio(pedirTexto("Nombre del estadio: "),
                             pedirFecha("Fecha inicial (aaaa-mm-dd): "), pedirFecha("Fecha final (aaaa-mm-dd): ")));
                     case "5" -> mostrar(casoDeUso.golesPorEquipo());
-                    case "6" -> continuar = false;
+                    case "6" -> mostrar(casoDeUso.clasificacionEquipos());
+                    case "7" -> mostrar(casoDeUso.enfrentamientosPrevios(pedirTexto("Primer equipo: "), pedirTexto("Segundo equipo: ")));
+                    case "8" -> continuar = false;
                     default -> System.out.printf("Opcion [%s] invalida%n", opcion);
                 }
             } catch (ConsultaFallidaException | IllegalArgumentException excepcion) {
@@ -59,7 +61,9 @@ public class ConsultasCampeonatoCli {
         System.out.println("3 - Maximos goleadores");
         System.out.println("4 - Partidos en un estadio por rango de fechas");
         System.out.println("5 - Goles a favor por equipo");
-        System.out.println("6 - Volver");
+        System.out.println("6 - Clasificacion de los equipos");
+        System.out.println("7 - Enfrentamientos previos entre dos equipos");
+        System.out.println("8 - Volver");
         System.out.print("Ingrese el numero de la opcion: ");
     }
 

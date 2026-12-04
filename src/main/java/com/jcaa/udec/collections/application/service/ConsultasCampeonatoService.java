@@ -46,6 +46,18 @@ public class ConsultasCampeonatoService implements ConsultasCampeonatoUseCase {
         return puerto.golesPorEquipo();
     }
 
+    @Override
+    public ResultadoConsulta clasificacionEquipos() {
+        return puerto.clasificacionEquipos();
+    }
+
+    @Override
+    public ResultadoConsulta enfrentamientosPrevios(String primerEquipo, String segundoEquipo) {
+        exigirTexto(primerEquipo, "El nombre del primer equipo");
+        exigirTexto(segundoEquipo, "El nombre del segundo equipo");
+        return puerto.enfrentamientosPrevios(primerEquipo.trim(), segundoEquipo.trim());
+    }
+
     private static void exigirTexto(String valor, String campo) {
         if (valor == null || valor.isBlank()) {
             throw new IllegalArgumentException(campo + " no puede estar vacio.");

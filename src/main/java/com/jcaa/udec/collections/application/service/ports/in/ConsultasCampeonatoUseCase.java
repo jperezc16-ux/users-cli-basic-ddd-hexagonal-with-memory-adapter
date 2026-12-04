@@ -15,4 +15,8 @@ public interface ConsultasCampeonatoUseCase {
     ResultadoConsulta partidosEnEstadio(String nombreEstadio, LocalDate desde, LocalDate hasta);
 
     ResultadoConsulta golesPorEquipo();
+
+    ResultadoConsulta clasificacionEquipos();
+
+    ResultadoConsulta enfrentamientosPrevios(String primerEquipo, String segundoEquipo);
 }
