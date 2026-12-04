@@ -2,7 +2,9 @@ package com.jcaa.udec.collections.entrypoint.cli;
 
 import com.jcaa.udec.collections.application.service.ports.in.ConsultasCampeonatoUseCase;
 import com.jcaa.udec.collections.application.service.ports.in.ExportarResultadoUseCase;
+import com.jcaa.udec.collections.application.service.ports.in.NotificarReporteUseCase;
 import com.jcaa.udec.collections.domain.core.exception.ConsultaFallidaException;
+import com.jcaa.udec.collections.domain.core.exception.EmailSenderException;
 import com.jcaa.udec.collections.domain.core.exception.ExportacionFallidaException;
 import com.jcaa.udec.collections.domain.core.model.ResultadoConsulta;
 
@@ -17,10 +19,12 @@ public class ConsultasCampeonatoCli {
     private final ConsultasCampeonatoUseCase casoDeUso;
     private final Scanner entrada;
     private final ExportarResultadoUseCase exportarCasoDeUso;
+    private final NotificarReporteUseCase notificarCasoDeUso;
 
-    public ConsultasCampeonatoCli(ConsultasCampeonatoUseCase casoDeUso, ExportarResultadoUseCase exportarCasoDeUso, Scanner entrada) {
+    public ConsultasCampeonatoCli(ConsultasCampeonatoUseCase casoDeUso, ExportarResultadoUseCase exportarCasoDeUso, NotificarReporteUseCase notificarCasoDeUso, Scanner entrada) {
         this.casoDeUso = casoDeUso;
         this.exportarCasoDeUso = exportarCasoDeUso;
+        this.notificarCasoDeUso = notificarCasoDeUso;
         this.entrada = entrada;
     }
 
@@ -117,8 +121,28 @@ public class ConsultasCampeonatoCli {
         try {
             Path archivo = exportarCasoDeUso.exportar(resultado, formatos.get(indice - 1));
             System.out.println("Exportacion: exitosa. Archivo: " + archivo.toAbsolutePath());
+            ofrecerNotificar(resultado, formatos.get(indice - 1));
         } catch (ExportacionFallidaException excepcion) {
             System.out.println("Exportacion: fallida. " + excepcion.getMessage());
+        }
+    }
+
+    private void ofrecerNotificar(ResultadoConsulta resultado, String formato) {
+        System.out.println();
+        System.out.println("Notificar por correo la generacion de este reporte:");
+        System.out.println("1 - Enviar notificacion");
+        System.out.println("0 - No enviar");
+        System.out.print("Ingrese el numero de la opcion: ");
+        if (!"1".equals(leerLinea())) {
+            return;
+        }
+        try {
+            String destinatario = notificarCasoDeUso.notificar(
+                    resultado.nombreConsulta(), formato, resultado.cantidadRegistros());
+            System.out.println("Notificacion: enviada a " + destinatario + ".");
+        } catch (EmailSenderException excepcion) {
+            System.out.println("Notificacion: fallida. " + excepcion.getMessage());
+            System.out.println("El archivo exportado se conserva en la carpeta reports.");
         }
     }
 
