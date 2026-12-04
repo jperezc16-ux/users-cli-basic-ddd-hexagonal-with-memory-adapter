@@ -22,7 +22,8 @@ public class EquipoCli {
     private static final int OPCION_MOSTRAR_TODOS = 3;
     private static final int OPCION_ACTUALIZAR = 4;
     private static final int OPCION_ELIMINAR = 5;
-    private static final int OPCION_SALIR = 6;
+    private static final int OPCION_CONSULTAS = 6;
+    private static final int OPCION_SALIR = 7;
 
     private static final String TEXTO_TITULO = "** GESTION DE EQUIPOS DEL CAMPEONATO **";
     private static final String TITULO_REGISTRO = "** INGRESE LOS DATOS DEL NUEVO EQUIPO **";
@@ -38,14 +39,20 @@ public class EquipoCli {
 
     private final EquipoControlador equipoControlador;
     private final Scanner entrada;
+    private final ConsultasCampeonatoCli consultasCli;
 
     public EquipoCli(EquipoControlador equipoControlador) {
         this(equipoControlador, new Scanner(System.in));
     }
 
     EquipoCli(EquipoControlador equipoControlador, Scanner entrada) {
+        this(equipoControlador, entrada, null);
+    }
+
+    EquipoCli(EquipoControlador equipoControlador, Scanner entrada, ConsultasCampeonatoCli consultasCli) {
         this.equipoControlador = equipoControlador;
         this.entrada = entrada;
+        this.consultasCli = consultasCli;
     }
 
     public int obtenerOpcionMenu() {
@@ -85,6 +92,9 @@ public class EquipoCli {
                     case OPCION_ELIMINAR:
                         eliminarEquipo();
                         break;
+                    case OPCION_CONSULTAS:
+                        ejecutarConsultas();
+                        break;
                     case OPCION_SALIR:
                         continuar = false;
                         break;
@@ -98,6 +108,14 @@ public class EquipoCli {
         System.out.println(MENSAJE_DESPEDIDA);
     }
 
+    private void ejecutarConsultas() {
+        if (consultasCli == null) {
+            System.out.println("Las consultas del campeonato no estan disponibles.");
+        } else {
+            consultasCli.ejecutar();
+        }
+    }
+
     private void mostrarMenu() {
         System.out.println();
         System.out.println(TEXTO_TITULO);
@@ -109,7 +127,8 @@ public class EquipoCli {
         System.out.println("3 - Ver todos");
         System.out.println("4 - Actualizar");
         System.out.println("5 - Eliminar");
-        System.out.println("6 - Salir");
+        System.out.println("6 - Consultas del campeonato");
+        System.out.println("7 - Salir");
         System.out.print("Ingrese el numero de la opcion: ");
     }
 
